@@ -6,13 +6,14 @@ import { ArrowLeft, Printer } from "lucide-react";
 export function PrintToolbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-800 bg-zinc-950/90 backdrop-blur-md print:hidden">
-      <div className="mx-auto flex max-w-[8.5in] items-center justify-between gap-4 px-4 py-3">
+      <div className="mx-auto flex max-w-[8.5in] items-center justify-between gap-2 px-3 py-2.5 sm:gap-4 sm:px-4 sm:py-3">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/70 px-3 py-1.5 text-sm font-medium text-zinc-200 transition-colors hover:border-zinc-700 hover:text-white"
+          className="surface-card inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900/70 px-3 py-1.5 text-sm font-medium text-zinc-200 transition-all duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-zinc-700 hover:text-white active:scale-[0.97] sm:gap-2"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Volver al portafolio</span>
+          <span className="sm:hidden">Volver</span>
+          <span className="hidden sm:inline">Volver al portafolio</span>
         </Link>
 
         <div className="flex items-center gap-3">
@@ -22,10 +23,11 @@ export function PrintToolbar() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-cyan-500 px-3.5 py-1.5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-cyan-400"
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-cyan-500 px-3 py-1.5 text-sm font-semibold text-zinc-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] transition-all duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-cyan-400 active:scale-[0.97] sm:gap-2 sm:px-3.5"
           >
             <Printer className="h-4 w-4" aria-hidden="true" />
-            <span>Imprimir / Guardar PDF</span>
+            <span className="sm:hidden">Guardar PDF</span>
+            <span className="hidden sm:inline">Imprimir / Guardar PDF</span>
           </button>
         </div>
       </div>

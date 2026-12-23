@@ -43,14 +43,18 @@ export interface LanguageItem {
   level: string;
 }
 
+export interface PhoneItem {
+  display: string;
+  href: string;
+}
+
 export interface Profile {
   fullName: string;
   shortName: string;
   headline: string;
   location: string;
   email: string;
-  phone: string;
-  phoneHref: string;
+  phones: PhoneItem[];
   website: string;
   cvUrl: string;
   github: string;
@@ -70,8 +74,10 @@ export const profile: Profile = {
   headline: "Ingeniero en Informática · Desarrollador Full-Stack",
   location: "Caracas, Venezuela",
   email: "ernesto1723.ed@gmail.com",
-  phone: "+58 424-190-4627",
-  phoneHref: "+584241904627",
+  phones: [
+    { display: "+58 424-190-4627", href: "+584241904627" },
+    { display: "+58 416-420-4146", href: "+584164204146" },
+  ],
   website: "https://ernestodaboin.github.io/ErnestoDaboin",
   cvUrl: "https://ernestodaboin.github.io/ErnestoDaboin/cv/",
   github: "https://github.com/ErnestoDaboin",
