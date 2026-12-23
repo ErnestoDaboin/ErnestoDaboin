@@ -10,23 +10,11 @@ import {
   Home,
   Layers,
 } from "lucide-react";
+import { GitHubIcon } from "@/components/GitHubIcon";
 import { useLanguage } from "@/components/LanguageProvider";
 
 interface FloatingDockProps {
   githubUrl: string;
-}
-
-function GitHubIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-      className={className}
-    >
-      <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
-    </svg>
-  );
 }
 
 const SECTION_IDS = [
@@ -42,11 +30,14 @@ const MAX_SCALE_BOOST = 0.42;
 const MAX_LIFT_PX = 10;
 
 export function FloatingDock({ githubUrl }: FloatingDockProps) {
-  const { copy } = useLanguage();
+  const { locale, copy } = useLanguage();
   const [visible, setVisible] = useState(false);
   const [activeId, setActiveId] = useState<string>("inicio");
   const itemRefs = useRef<Array<HTMLElement | null>>([]);
   const rafRef = useRef<number>(0);
+  const reducedMotionRef = useRef<boolean>(false);
+
+  const cvHref = locale === "en" ? "/cv/?lang=en" : "/cv";
 
   const sectionItems = useMemo(
     () => [
@@ -74,12 +65,45 @@ export function FloatingDock({ githubUrl }: FloatingDockProps) {
     [copy],
   );
 
+  function resetMagnification(immediate = false) {
+    if (rafRef.current) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
+    }
+    for (const node of itemRefs.current) {
+      if (!node) continue;
+      node.style.transition = immediate
+        ? "none"
+        : "transform 280ms cubic-bezier(0.23, 1, 0.32, 1)";
+      node.style.transform = "translate3d(0, 0, 0) scale(1)";
+    }
+  }
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
+    const mql = window.matchMedia("(prefers-reduced-motion: reduce)");
+    reducedMotionRef.current = mql.matches;
+
+    function onChange(event: MediaQueryListEvent) {
+      reducedMotionRef.current = event.matches;
+      if (event.matches) {
+        resetMagnification(true);
+      }
+    }
+
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, []);
+
   useEffect(() => {
     let scrollRaf = 0;
 
     function updateVisibility() {
       scrollRaf = 0;
       setVisible(window.scrollY > 140);
+      if (window.scrollY < 80) {
+        setActiveId("inicio");
+      }
     }
 
     function onScroll() {
@@ -105,19 +129,39 @@ export function FloatingDock({ githubUrl }: FloatingDockProps) {
 
     if (sections.length === 0) return;
 
+    const ratioMap = new Map<string, number>();
+
     const observer = new IntersectionObserver(
       (entries) => {
-        const visibleEntries = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            ratioMap.set(entry.target.id, entry.intersectionRatio);
+          } else {
+            ratioMap.delete(entry.target.id);
+          }
+        }
 
-        if (visibleEntries[0]?.target.id) {
-          setActiveId(visibleEntries[0].target.id);
+        if (window.scrollY < 80) {
+          setActiveId("inicio");
+          return;
+        }
+
+        let bestId = "";
+        let bestRatio = 0;
+        for (const [id, ratio] of ratioMap.entries()) {
+          if (ratio > bestRatio) {
+            bestRatio = ratio;
+            bestId = id;
+          }
+        }
+
+        if (bestId) {
+          setActiveId(bestId);
         }
       },
       {
-        rootMargin: "-25% 0px -55% 0px",
-        threshold: [0.1, 0.25, 0.5],
+        rootMargin: "-22% 0px -55% 0px",
+        threshold: [0, 0.1, 0.25, 0.5, 0.75],
       },
     );
 
@@ -129,11 +173,19 @@ export function FloatingDock({ githubUrl }: FloatingDockProps) {
   }, []);
 
   function applyMagnification(pointerX: number) {
-    for (const node of itemRefs.current) {
-      if (!node) continue;
+    const nodes = itemRefs.current.filter(
+      (node): node is HTMLElement => node !== null,
+    );
+
+    // Separate layout read pass from style write pass to avoid forced recalc thrashing
+    const centers = nodes.map((node) => {
       const rect = node.getBoundingClientRect();
-      const centerX = rect.left + rect.width / 2;
-      const distance = Math.abs(pointerX - centerX);
+      return rect.left + rect.width / 2;
+    });
+
+    for (let i = 0; i < nodes.length; i++) {
+      const node = nodes[i];
+      const distance = Math.abs(pointerX - centers[i]);
 
       let factor = 0;
       if (distance < INFLUENCE_RADIUS) {
@@ -149,7 +201,7 @@ export function FloatingDock({ githubUrl }: FloatingDockProps) {
   }
 
   function handlePointerMove(event: React.PointerEvent<HTMLElement>) {
-    if (event.pointerType !== "mouse") return;
+    if (event.pointerType !== "mouse" || reducedMotionRef.current) return;
     const x = event.clientX;
     if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
     rafRef.current = window.requestAnimationFrame(() => {
@@ -159,16 +211,14 @@ export function FloatingDock({ githubUrl }: FloatingDockProps) {
   }
 
   function handlePointerLeave() {
-    if (rafRef.current) {
-      window.cancelAnimationFrame(rafRef.current);
-      rafRef.current = 0;
-    }
-    for (const node of itemRefs.current) {
-      if (!node) continue;
-      node.style.transition = "transform 280ms cubic-bezier(0.23, 1, 0.32, 1)";
-      node.style.transform = "translate3d(0, 0, 0) scale(1)";
-    }
+    resetMagnification(false);
   }
+
+  useEffect(() => {
+    if (!visible) {
+      resetMagnification(true);
+    }
+  }, [visible]);
 
   useEffect(() => {
     return () => {
@@ -182,6 +232,8 @@ export function FloatingDock({ githubUrl }: FloatingDockProps) {
   return (
     <nav
       aria-label={copy.nav.dockAriaLabel}
+      aria-hidden={!visible || undefined}
+      inert={!visible || undefined}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       className={`fixed bottom-5 left-1/2 z-40 hidden -translate-x-1/2 items-end gap-1.5 rounded-2xl border border-zinc-800/90 bg-zinc-900/75 px-2.5 py-2 shadow-2xl shadow-black/50 backdrop-blur-xl transition-all duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] md:flex print:hidden surface-card ${
@@ -233,7 +285,7 @@ export function FloatingDock({ githubUrl }: FloatingDockProps) {
       <div className="group relative flex flex-col items-center">
         <span className={tooltipClass}>{copy.nav.cvButton}</span>
         <Link
-          href="/cv"
+          href={cvHref}
           aria-label={copy.nav.cvButton}
           ref={(node) => {
             itemRefs.current[sectionItems.length] = node;

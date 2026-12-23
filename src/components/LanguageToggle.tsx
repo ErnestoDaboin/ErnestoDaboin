@@ -11,6 +11,7 @@ const OPTIONS: ReadonlyArray<{ id: Locale; label: string }> = [
 
 export function LanguageToggle() {
   const { locale, setLocale, copy } = useLanguage();
+  const groupRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
   const btnRefs = useRef<Record<Locale, HTMLButtonElement | null>>({
     es: null,
@@ -29,12 +30,29 @@ export function LanguageToggle() {
     }
 
     positionPill();
+
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined" && groupRef.current) {
+      observer = new ResizeObserver(positionPill);
+      observer.observe(groupRef.current);
+    }
+
+    let cancelled = false;
+    document.fonts?.ready.then(() => {
+      if (!cancelled) positionPill();
+    });
+
     window.addEventListener("resize", positionPill, { passive: true });
-    return () => window.removeEventListener("resize", positionPill);
+    return () => {
+      cancelled = true;
+      observer?.disconnect();
+      window.removeEventListener("resize", positionPill);
+    };
   }, [locale]);
 
   return (
     <div
+      ref={groupRef}
       role="group"
       aria-label={copy.languageToggle.ariaLabel}
       className="surface-card relative inline-flex shrink-0 items-center rounded-lg border border-zinc-800/90 bg-zinc-900/70 p-0.5"

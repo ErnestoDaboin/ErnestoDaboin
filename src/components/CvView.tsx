@@ -3,34 +3,33 @@
 import Image from "next/image";
 import { Globe, Mail, MapPin, Phone } from "lucide-react";
 import profilePhoto from "@/assets/profile.jpg";
+import { GitHubIcon } from "@/components/GitHubIcon";
 import { useLanguage } from "@/components/LanguageProvider";
 import { PrintToolbar } from "@/components/PrintToolbar";
 import { QrCodeBadge } from "@/components/QrCodeBadge";
 
-function GitHubIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-      className={className}
-    >
-      <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
-    </svg>
-  );
-}
-
 export function CvView() {
   const { locale, profile, copy } = useLanguage();
   const qrUrl =
-    locale === "en" ? `${profile.website}/?lang=en` : profile.website;
+    locale === "en" ? `${profile.website}/?lang=en` : `${profile.website}/`;
 
   return (
     <div className="min-h-screen bg-zinc-950 bg-[radial-gradient(ellipse_70%_40%_at_50%_0%,rgba(6,182,212,0.08),transparent_70%)] print:min-h-0 print:bg-white print:bg-none">
+      <a
+        href="#contenido"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-cyan-500 focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-zinc-950 focus:shadow-xl print:hidden"
+      >
+        {copy.nav.skipToContent}
+      </a>
+
       <PrintToolbar />
 
-      <main className="px-2.5 py-4 sm:px-4 sm:py-8 print:p-0">
-        <article className="hero-enter mx-auto max-w-[8.5in] rounded-xl bg-white px-4 py-5 text-slate-900 shadow-2xl ring-1 ring-white/10 sm:rounded-none sm:px-8 sm:py-7 print:max-w-none print:animate-none print:rounded-none print:px-0 print:py-0 print:shadow-none print:ring-0">
+      <main
+        id="contenido"
+        tabIndex={-1}
+        className="px-2.5 py-4 focus:outline-none sm:px-4 sm:py-8 print:p-0"
+      >
+        <article className="cv-sheet hero-enter mx-auto max-w-[8.5in] rounded-xl bg-white px-4 py-5 text-slate-900 shadow-2xl ring-1 ring-white/10 sm:rounded-none sm:px-8 sm:py-7 print:max-w-none print:animate-none print:rounded-none print:px-0 print:py-0 print:shadow-none print:ring-0">
           {/* Header */}
           <header className="flex flex-col gap-4 border-b-2 border-slate-900 pb-4 sm:flex-row sm:items-start sm:justify-between sm:pb-3 print:flex-row print:items-start print:justify-between print:pb-3">
             <div className="grid min-w-0 flex-1 grid-cols-[64px_1fr] items-center gap-x-3 gap-y-2.5 sm:grid-cols-[76px_1fr] sm:items-start sm:gap-x-3.5 sm:gap-y-0.5 print:grid-cols-[76px_1fr] print:items-start print:gap-x-3.5 print:gap-y-0.5">
@@ -65,7 +64,7 @@ export function CvView() {
 
                 <a
                   href={`mailto:${profile.email}`}
-                  className="inline-flex items-center gap-1 break-all text-slate-800 underline decoration-slate-300 underline-offset-2 hover:text-cyan-800 sm:break-normal"
+                  className="inline-flex items-center gap-1 break-all text-slate-800 underline decoration-slate-300 underline-offset-2 hover:text-cyan-800 sm:break-normal print:break-normal"
                 >
                   <Mail
                     className="h-3.5 w-3.5 shrink-0 text-slate-500 sm:h-3 sm:w-3 print:h-3 print:w-3"
@@ -113,7 +112,7 @@ export function CvView() {
                   href={qrUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 break-all text-slate-800 underline decoration-slate-300 underline-offset-2 hover:text-cyan-800 sm:break-normal"
+                  className="inline-flex items-center gap-1 break-all text-slate-800 underline decoration-slate-300 underline-offset-2 hover:text-cyan-800 sm:break-normal print:break-normal"
                 >
                   <Globe
                     className="h-3.5 w-3.5 shrink-0 text-slate-500 sm:h-3 sm:w-3 print:h-3 print:w-3"

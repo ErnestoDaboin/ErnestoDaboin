@@ -20,6 +20,7 @@ import {
 import profilePhoto from "@/assets/profile.jpg";
 import { CopyEmailButton } from "@/components/CopyEmailButton";
 import { FloatingDock } from "@/components/FloatingDock";
+import { GitHubIcon } from "@/components/GitHubIcon";
 import { useLanguage } from "@/components/LanguageProvider";
 import { PortraitLightbox } from "@/components/PortraitLightbox";
 import { Reveal } from "@/components/Reveal";
@@ -27,21 +28,10 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SpotlightCard } from "@/components/SpotlightCard";
 import { StackShowcase } from "@/components/StackShowcase";
 
-function GitHubIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-      className={className}
-    >
-      <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
-    </svg>
-  );
-}
-
 export function PortfolioView() {
-  const { profile, copy } = useLanguage();
+  const { locale, profile, copy } = useLanguage();
+
+  const cvHref = locale === "en" ? "/cv/?lang=en" : "/cv";
 
   const navLinks = [
     { href: "#proyectos", label: copy.nav.projects },
@@ -52,6 +42,13 @@ export function PortfolioView() {
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-zinc-950 text-zinc-100">
+      <a
+        href="#contenido"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-cyan-500 focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-zinc-950 focus:shadow-xl"
+      >
+        {copy.nav.skipToContent}
+      </a>
+
       {/* Subtle architectural dot-grid + radial glow */}
       <div
         aria-hidden="true"
@@ -65,26 +62,33 @@ export function PortfolioView() {
       {/* Scroll-aware Header with shared-element sliding pill, language toggle & progress hairline */}
       <SiteHeader />
 
-      <main className="relative mx-auto max-w-6xl px-5 sm:px-8">
+      <main
+        id="contenido"
+        tabIndex={-1}
+        className="relative mx-auto max-w-6xl px-5 focus:outline-none sm:px-8"
+      >
         {/* Hero */}
         <section
           id="inicio"
-          className="border-b border-zinc-800/80 py-10 sm:py-20 lg:py-28"
+          className="scroll-mt-20 border-b border-zinc-800/80 py-10 sm:py-20 lg:py-28"
         >
           <div className="flex flex-col-reverse items-start justify-between gap-6 sm:gap-8 lg:flex-row lg:items-center lg:gap-12">
             <div className="max-w-3xl">
               <div
                 style={{ animationDelay: "0ms" }}
-                className="hero-enter surface-card mb-5 inline-flex flex-wrap items-center gap-2.5 rounded-full border border-zinc-800 bg-zinc-900/70 px-3.5 py-1.5 text-xs text-zinc-300 sm:mb-6"
+                className="hero-enter surface-card mb-5 inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-2xl border border-zinc-800 bg-zinc-900/70 px-3.5 py-1.5 text-xs text-zinc-300 sm:mb-6 sm:rounded-full"
               >
                 <span className="inline-flex items-center gap-1.5 font-medium text-zinc-200">
-                  <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400/50" />
+                  <span className="relative flex h-2 w-2" aria-hidden="true">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400/50 motion-reduce:hidden" />
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-cyan-400" />
                   </span>
                   <span>{copy.hero.badge}</span>
                 </span>
-                <span className="text-zinc-600" aria-hidden="true">
+                <span
+                  className="hidden text-zinc-600 sm:inline"
+                  aria-hidden="true"
+                >
                   |
                 </span>
                 <span className="inline-flex items-center gap-1 text-zinc-400">
@@ -140,7 +144,7 @@ export function PortfolioView() {
                 </a>
 
                 <Link
-                  href="/cv"
+                  href={cvHref}
                   className="surface-card inline-flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950 px-5 py-2.5 text-sm font-medium text-zinc-300 transition-all duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-cyan-500/50 hover:text-cyan-200 active:scale-[0.97]"
                 >
                   <FileText className="h-4 w-4" aria-hidden="true" />
@@ -183,7 +187,9 @@ export function PortfolioView() {
         >
           <Reveal className="mb-10 flex flex-col gap-2">
             <div className="inline-flex items-center gap-2 font-mono text-xs tracking-wider text-cyan-400 uppercase tabular-nums">
-              <span className="text-zinc-500">01 /</span>
+              <span className="text-zinc-400" aria-hidden="true">
+                01 /
+              </span>
               <FolderGit2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{copy.projects.kicker}</span>
             </div>
@@ -204,7 +210,7 @@ export function PortfolioView() {
                 >
                   <div className="mb-4 flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 font-mono text-xs text-zinc-400">
-                      {project.category === "Tooling" ? (
+                      {project.kind === "tooling" ? (
                         <Terminal
                           className="h-3.5 w-3.5 text-cyan-400"
                           aria-hidden="true"
@@ -229,7 +235,7 @@ export function PortfolioView() {
                     )}
                   </div>
 
-                  <h3 className="text-lg font-semibold text-zinc-100 transition-colors duration-200 group-hover:text-cyan-200">
+                  <h3 className="text-lg font-semibold text-zinc-100 transition-colors duration-200 [@media(hover:hover)]:group-hover:text-cyan-200">
                     {project.title}
                   </h3>
 
@@ -293,7 +299,9 @@ export function PortfolioView() {
         >
           <Reveal className="mb-10 flex flex-col gap-2">
             <div className="inline-flex items-center gap-2 font-mono text-xs tracking-wider text-cyan-400 uppercase tabular-nums">
-              <span className="text-zinc-500">02 /</span>
+              <span className="text-zinc-400" aria-hidden="true">
+                02 /
+              </span>
               <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{copy.experience.kicker}</span>
             </div>
@@ -333,7 +341,12 @@ export function PortfolioView() {
                           <span className="font-medium text-zinc-300">
                             {item.department}
                           </span>
-                          <span className="mx-1.5 text-zinc-600">·</span>
+                          <span
+                            className="mx-1.5 text-zinc-600"
+                            aria-hidden="true"
+                          >
+                            ·
+                          </span>
                           <span>{item.organization}</span>
                         </p>
                       </div>
@@ -374,7 +387,9 @@ export function PortfolioView() {
         >
           <Reveal className="mb-8 flex flex-col gap-2">
             <div className="inline-flex items-center gap-2 font-mono text-xs tracking-wider text-cyan-400 uppercase tabular-nums">
-              <span className="text-zinc-500">03 /</span>
+              <span className="text-zinc-400" aria-hidden="true">
+                03 /
+              </span>
               <Layers className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{copy.stack.kicker}</span>
             </div>
@@ -395,7 +410,9 @@ export function PortfolioView() {
         <section id="formacion" className="scroll-mt-20 py-12 sm:py-20">
           <Reveal className="mb-10 flex flex-col gap-2">
             <div className="inline-flex items-center gap-2 font-mono text-xs tracking-wider text-cyan-400 uppercase tabular-nums">
-              <span className="text-zinc-500">04 /</span>
+              <span className="text-zinc-400" aria-hidden="true">
+                04 /
+              </span>
               <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{copy.formation.kicker}</span>
             </div>
@@ -425,7 +442,8 @@ export function PortfolioView() {
                         {edu.institution}
                       </p>
                       <p className="mt-1 font-mono text-xs text-zinc-400 tabular-nums">
-                        {edu.location} · {edu.period}
+                        {edu.location}{" "}
+                        <span aria-hidden="true">·</span> {edu.period}
                       </p>
                     </div>
                   ))}
@@ -531,14 +549,15 @@ export function PortfolioView() {
             </div>
           </Reveal>
 
-          <div className="mt-8 flex flex-col gap-2 border-t border-zinc-800/80 pt-6 text-xs text-zinc-500 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-8 flex flex-col gap-2 border-t border-zinc-800/80 pt-6 text-xs text-zinc-400 sm:flex-row sm:items-center sm:justify-between">
             <p className="tabular-nums">
-              © {new Date().getFullYear()} {profile.shortName}.{" "}
-              {copy.footer.copyrightSuffix}
+              ©{" "}
+              <span suppressHydrationWarning>{new Date().getFullYear()}</span>{" "}
+              {profile.shortName}. {copy.footer.copyrightSuffix}
             </p>
             <Link
-              href="/cv"
-              className="w-fit text-zinc-400 transition-all duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-cyan-300 active:scale-[0.97]"
+              href={cvHref}
+              className="w-fit rounded-sm text-zinc-300 transition-all duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-cyan-300 active:scale-[0.97]"
             >
               {copy.footer.cvLink}
             </Link>

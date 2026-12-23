@@ -2,6 +2,8 @@ export type Locale = "es" | "en";
 
 export type SkillCategoryId = "backend" | "frontend" | "data" | "ai";
 
+export type ProjectKind = "app" | "tooling";
+
 export interface SkillCategory {
   id: SkillCategoryId;
   title: string;
@@ -20,6 +22,7 @@ export interface ExperienceItem {
 export interface ProjectItem {
   title: string;
   category: string;
+  kind?: ProjectKind;
   description: string;
   stack: string[];
   isPrivate: boolean;
@@ -71,7 +74,19 @@ export interface Profile {
 }
 
 export interface UiCopy {
+  meta: {
+    portfolioTitle: string;
+    cvTitle: string;
+    notFoundTitle: string;
+  };
+  notFound: {
+    badge: string;
+    title: string;
+    description: string;
+    backHome: string;
+  };
   nav: {
+    skipToContent: string;
     ariaLabel: string;
     mobileAriaLabel: string;
     home: string;
@@ -169,7 +184,7 @@ export const profile: Profile = {
   github: "https://github.com/ErnestoDaboin",
   githubHandle: "github.com/ErnestoDaboin",
   summary:
-    "Ingeniero en Informática orientado a la innovación constante, especializado en desarrollo full-stack, análisis de sistemas y diseño de aplicaciones web escalables. Sólido manejo de PHP (Laravel), TypeScript, JavaScript, Next.js, NestJS, Python y PostgreSQL, integrando herramientas de IA (Google Gemini y agentes) para acelerar pruebas, documentación y automatización de flujos operativos.",
+    "Ingeniero en Informática especializado en desarrollo full-stack, análisis de sistemas y arquitectura de aplicaciones web mantenibles. Experiencia práctica construyendo plataformas institucionales, APIs RESTful modulares y herramientas de automatización con PHP (Laravel), TypeScript, JavaScript, Next.js, NestJS, Python y PostgreSQL, integrando Google Gemini y agentes de IA para agilizar pruebas, documentación técnica y flujos operativos.",
   skills: [
     {
       id: "backend",
@@ -220,10 +235,10 @@ export const profile: Profile = {
       period: "2024 – Actualidad",
       current: true,
       highlights: [
-        "Diseño, desarrollo y mantenimiento de aplicaciones web y sistemas internos de gestión institucional bajo arquitectura MVC y buenas prácticas de ingeniería de software.",
-        "Implementación full-stack principalmente con Laravel (PHP), así como con Next.js (React) en el frontend y NestJS (Node.js) en el backend, desarrollando APIs RESTful conectadas a PostgreSQL.",
-        "Análisis de requerimientos funcionales, modelado de datos, consultas SQL y control de versiones colaborativo en Git / GitLab bajo metodologías ágiles.",
-        "Integración de Google Gemini y agentes de IA como herramienta complementaria para acelerar pruebas, documentación técnica y automatización de tareas operativas.",
+        "Diseño, desarrollo y mantengo aplicaciones web y sistemas internos de gestión institucional bajo arquitectura MVC y buenas prácticas de ingeniería de software.",
+        "Construyo soluciones full-stack con Laravel (PHP), Next.js (React) y NestJS (Node.js), desarrollando APIs RESTful modulares integradas con PostgreSQL.",
+        "Analizo requerimientos funcionales, modelo esquemas relacionales, estructuro consultas SQL y gestiono control de versiones colaborativo en Git / GitLab bajo metodologías ágiles.",
+        "Integro Google Gemini y agentes de IA en el flujo de ingeniería para acelerar validación de pruebas, documentación técnica y automatización de tareas operativas.",
       ],
     },
     {
@@ -232,9 +247,9 @@ export const profile: Profile = {
       department: "Oficina de Planificación y Presupuesto",
       period: "2023",
       highlights: [
-        "Levantamiento, análisis y documentación de procesos administrativos y presupuestarios para su mejora continua y sistematización.",
-        "Estructuración de procedimientos operativos, flujos de trabajo y reportes de seguimiento orientados a la eficiencia institucional.",
-        "Apoyo técnico-operativo en herramientas de organización y sistemas para la coordinación de procesos internos.",
+        "Levanté, analicé y documenté procesos administrativos y presupuestarios para impulsar su estandarización y sistematización.",
+        "Estructuré procedimientos operativos, flujos de trabajo y reportes de seguimiento orientados a la trazabilidad y eficiencia institucional.",
+        "Coordiné herramientas técnico-operativas de organización y sistemas para articular procesos entre unidades internas.",
       ],
     },
     {
@@ -243,9 +258,9 @@ export const profile: Profile = {
       department: "Dirección General de Tecnología de la Información",
       period: "2022 – 2023",
       highlights: [
-        "Diagnóstico y resolución de incidencias de hardware, software, conectividad y configuración de estaciones de trabajo en entornos Linux y Windows.",
-        "Mantenimiento preventivo y correctivo de equipos informáticos asegurando continuidad operativa y tiempos de respuesta oportunos.",
-        "Atención directa a usuarios institucionales y registro técnico de incidencias y soluciones recurrentes.",
+        "Diagnostiqué y resolví incidencias de hardware, software, conectividad y configuración de estaciones de trabajo en entornos Linux y Windows.",
+        "Ejecuté mantenimiento preventivo y correctivo del equipamiento informático, resguardando la continuidad operativa y tiempos de respuesta oportunos.",
+        "Brindé soporte técnico directo a usuarios institucionales y documenté soluciones recurrentes para agilizar la atención de incidencias.",
       ],
     },
   ],
@@ -253,24 +268,27 @@ export const profile: Profile = {
     {
       title: "Sistema de Gestión Institucional",
       category: "Caso de Estudio",
+      kind: "app",
       description:
-        "Plataforma web interna con control de roles, flujo de aprobaciones y generación de reportes automatizados.",
+        "Plataforma web interna con control de acceso basado en roles, flujos de aprobación trazables y generación automatizada de reportes operativos.",
       stack: ["Laravel", "PostgreSQL", "Arquitectura MVC", "REST API"],
       isPrivate: true,
     },
     {
       title: "Arquitectura Full-Stack Desacoplada",
       category: "Web & API",
+      kind: "app",
       description:
-        "Frontend moderno con tipado estricto consumiendo APIs RESTful modulares con validación de esquemas y persistencia relacional.",
+        "Aplicación web con tipado estricto de extremo a extremo que consume APIs RESTful modulares con validación de esquemas y persistencia relacional.",
       stack: ["Next.js", "NestJS", "TypeScript", "PostgreSQL"],
       isPrivate: false,
     },
     {
       title: "Automatización de Procesos y Reportes",
-      category: "Tooling",
+      category: "Automatización & CLI",
+      kind: "tooling",
       description:
-        "Utilidades para procesamiento por lotes, normalización de datos y automatización operativa en entornos Linux y Windows.",
+        "Herramientas de línea de comandos para procesamiento por lotes, normalización de datos y automatización operativa en entornos Linux y Windows.",
       stack: ["Python", "SQL", "CLI"],
       isPrivate: false,
     },
@@ -316,7 +334,7 @@ export const profileEn: Profile = {
   ...profile,
   headline: "Informatics Engineer · Full-Stack Developer",
   summary:
-    "Informatics Engineer driven by continuous innovation, specializing in full-stack development, systems analysis, and scalable web application design. Strong hands-on experience with PHP (Laravel), TypeScript, JavaScript, Next.js, NestJS, Python, and PostgreSQL, integrating AI tools (Google Gemini and agents) to accelerate testing, technical documentation, and workflow automation.",
+    "Informatics Engineer specializing in full-stack web development, systems analysis, and maintainable application architecture. Hands-on experience building institutional platforms, modular RESTful APIs, and automation tooling with PHP (Laravel), TypeScript, JavaScript, Next.js, NestJS, Python, and PostgreSQL, integrating Google Gemini and AI agents to streamline testing, technical documentation, and operational workflows.",
   skills: [
     {
       id: "backend",
@@ -367,10 +385,10 @@ export const profileEn: Profile = {
       period: "2024 – Present",
       current: true,
       highlights: [
-        "Design, development, and maintenance of web applications and internal institutional management systems using MVC architecture and software engineering best practices.",
-        "Full-stack implementation primarily with Laravel (PHP), as well as Next.js (React) on the frontend and NestJS (Node.js) on the backend, building RESTful APIs connected to PostgreSQL.",
-        "Functional requirements analysis, data modeling, SQL queries, and collaborative version control with Git / GitLab under Agile methodologies.",
-        "Integration of Google Gemini and AI agents as complementary tooling to accelerate testing, technical documentation, and operational task automation.",
+        "Design, build, and maintain internal web applications and institutional management systems following MVC architecture and software engineering best practices.",
+        "Develop full-stack solutions with Laravel (PHP), Next.js (React), and NestJS (Node.js), delivering modular RESTful APIs backed by PostgreSQL.",
+        "Analyze functional requirements, model relational schemas, structure SQL queries, and manage collaborative version control in Git / GitLab within Agile workflows.",
+        "Integrate Google Gemini and AI agents into the engineering workflow to accelerate test validation, technical documentation, and operational task automation.",
       ],
     },
     {
@@ -379,9 +397,9 @@ export const profileEn: Profile = {
       department: "Planning and Budget Office",
       period: "2023",
       highlights: [
-        "Elicitation, analysis, and documentation of administrative and budget processes for continuous improvement and systematization.",
-        "Structuring of operating procedures, workflows, and tracking reports focused on institutional efficiency.",
-        "Technical and operational support on organization and systems tools to coordinate internal processes.",
+        "Mapped, analyzed, and documented administrative and budgetary processes to drive standardization and systematization.",
+        "Structured standard operating procedures, workflows, and tracking reports focused on traceability and institutional efficiency.",
+        "Coordinated technical and operational organization-and-systems tooling across internal departments.",
       ],
     },
     {
@@ -390,9 +408,9 @@ export const profileEn: Profile = {
       department: "General Directorate of Information Technology",
       period: "2022 – 2023",
       highlights: [
-        "Diagnosis and resolution of hardware, software, connectivity, and workstation configuration incidents across Linux and Windows environments.",
-        "Preventive and corrective maintenance of IT equipment ensuring operational continuity and timely response times.",
-        "Direct support to institutional users and technical logging of recurring incidents and resolutions.",
+        "Diagnosed and resolved hardware, software, connectivity, and workstation configuration incidents across Linux and Windows environments.",
+        "Executed preventive and corrective maintenance on IT equipment, safeguarding operational continuity and timely response times.",
+        "Delivered direct technical support to institutional users and documented recurring resolutions to streamline incident handling.",
       ],
     },
   ],
@@ -400,24 +418,27 @@ export const profileEn: Profile = {
     {
       title: "Institutional Management System",
       category: "Case Study",
+      kind: "app",
       description:
-        "Internal web platform featuring role-based access control, approval workflows, and automated report generation.",
+        "Internal web platform featuring role-based access control, traceable approval workflows, and automated operational report generation.",
       stack: ["Laravel", "PostgreSQL", "MVC Architecture", "REST API"],
       isPrivate: true,
     },
     {
       title: "Decoupled Full-Stack Architecture",
       category: "Web & API",
+      kind: "app",
       description:
-        "Modern strictly typed frontend consuming modular RESTful APIs with schema validation and relational persistence.",
+        "End-to-end strictly typed web application consuming modular RESTful APIs with schema validation and relational persistence.",
       stack: ["Next.js", "NestJS", "TypeScript", "PostgreSQL"],
       isPrivate: false,
     },
     {
       title: "Process & Reporting Automation",
-      category: "Tooling",
+      category: "Automation & CLI",
+      kind: "tooling",
       description:
-        "Utilities for batch processing, data normalization, and operational automation across Linux and Windows environments.",
+        "Command-line utilities for batch processing, data normalization, and operational automation across Linux and Windows environments.",
       stack: ["Python", "SQL", "CLI"],
       isPrivate: false,
     },
@@ -466,7 +487,20 @@ export const profiles: Record<Locale, Profile> = {
 
 export const uiCopy: Record<Locale, UiCopy> = {
   es: {
+    meta: {
+      portfolioTitle: `${profile.shortName} · ${profile.headline}`,
+      cvTitle: `CV · ${profile.shortName} — Desarrollador Full-Stack`,
+      notFoundTitle: `404 · Página no encontrada · ${profile.shortName}`,
+    },
+    notFound: {
+      badge: "Error 404",
+      title: "Página no encontrada",
+      description:
+        "La ruta solicitada no existe o fue movida dentro del portafolio.",
+      backHome: "Volver al portafolio",
+    },
     nav: {
+      skipToContent: "Saltar al contenido principal",
       ariaLabel: "Navegación principal",
       mobileAriaLabel: "Secciones",
       home: "Inicio",
@@ -557,7 +591,20 @@ export const uiCopy: Record<Locale, UiCopy> = {
     },
   },
   en: {
+    meta: {
+      portfolioTitle: `${profileEn.shortName} · ${profileEn.headline}`,
+      cvTitle: `CV · ${profileEn.shortName} — Full-Stack Developer`,
+      notFoundTitle: `404 · Page Not Found · ${profileEn.shortName}`,
+    },
+    notFound: {
+      badge: "Error 404",
+      title: "Page not found",
+      description:
+        "The requested route does not exist or has been moved within the portfolio.",
+      backHome: "Back to portfolio",
+    },
     nav: {
+      skipToContent: "Skip to main content",
       ariaLabel: "Primary navigation",
       mobileAriaLabel: "Sections",
       home: "Home",

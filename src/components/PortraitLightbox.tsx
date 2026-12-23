@@ -13,6 +13,14 @@ interface PortraitLightboxProps {
   subcaption: string;
 }
 
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
 export function PortraitLightbox({
   src,
   alt,
@@ -23,21 +31,45 @@ export function PortraitLightbox({
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
   const thumbRef = useRef<HTMLButtonElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const modalCardRef = useRef<HTMLDivElement>(null);
   const originRectRef = useRef<DOMRect | null>(null);
   const closeTimerRef = useRef<number | null>(null);
+  const closingRef = useRef(false);
+
+  const restoreFocusToThumb = useCallback(() => {
+    window.requestAnimationFrame(() => {
+      thumbRef.current?.focus({ preventScroll: true });
+    });
+  }, []);
 
   const handleOpen = useCallback(() => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
     const thumb = thumbRef.current;
     if (thumb) {
       originRectRef.current = thumb.getBoundingClientRect();
     }
+    closingRef.current = false;
     setClosing(false);
     setOpen(true);
   }, []);
 
   const handleClose = useCallback(() => {
-    if (closing) return;
+    if (closingRef.current) return;
+
+    if (prefersReducedMotion()) {
+      closingRef.current = false;
+      setOpen(false);
+      setClosing(false);
+      restoreFocusToThumb();
+      return;
+    }
+
+    closingRef.current = true;
     setClosing(true);
 
     const card = modalCardRef.current;
@@ -64,11 +96,13 @@ export function PortraitLightbox({
     }
 
     closeTimerRef.current = window.setTimeout(() => {
+      closingRef.current = false;
       setOpen(false);
       setClosing(false);
       closeTimerRef.current = null;
+      restoreFocusToThumb();
     }, 260);
-  }, [closing]);
+  }, [restoreFocusToThumb]);
 
   useEffect(() => {
     if (!open) return;
@@ -76,7 +110,7 @@ export function PortraitLightbox({
     const card = modalCardRef.current;
     const origin = originRectRef.current;
 
-    if (card && origin) {
+    if (card && origin && !prefersReducedMotion()) {
       const target = card.getBoundingClientRect();
       if (target.width > 0 && target.height > 0) {
         const dx =
@@ -101,18 +135,66 @@ export function PortraitLightbox({
       }
     }
 
+    const dialogEl = dialogRef.current;
+    const inertedSiblings: HTMLElement[] = [];
+    for (const child of Array.from(document.body.children)) {
+      if (
+        child instanceof HTMLElement &&
+        child !== dialogEl &&
+        child.tagName !== "SCRIPT" &&
+        !child.inert
+      ) {
+        child.inert = true;
+        inertedSiblings.push(child);
+      }
+    }
+
+    closeBtnRef.current?.focus({ preventScroll: true });
+
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
+        event.preventDefault();
         handleClose();
+        return;
+      }
+
+      if (event.key === "Tab") {
+        const dialog = dialogRef.current;
+        if (!dialog) return;
+        const focusables = Array.from(
+          dialog.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
+          ),
+        );
+        if (focusables.length === 0) {
+          event.preventDefault();
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+
+        if (event.shiftKey) {
+          if (!active || !dialog.contains(active) || active === first) {
+            event.preventDefault();
+            last.focus({ preventScroll: true });
+          }
+        } else if (!active || !dialog.contains(active) || active === last) {
+          event.preventDefault();
+          first.focus({ preventScroll: true });
+        }
       }
     }
 
     window.addEventListener("keydown", onKeyDown);
 
     return () => {
+      for (const sibling of inertedSiblings) {
+        sibling.inert = false;
+      }
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
@@ -132,6 +214,8 @@ export function PortraitLightbox({
         ref={thumbRef}
         type="button"
         onClick={handleOpen}
+        aria-haspopup="dialog"
+        aria-expanded={open}
         aria-label={`${copy.hero.zoomAriaPrefix} ${alt}`}
         style={{ animationDelay: "120ms" }}
         className="hero-enter surface-card group relative h-28 w-28 shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-zinc-800/90 bg-zinc-900/70 p-1.5 shadow-2xl ring-1 ring-cyan-500/20 transition-all duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-cyan-500/40 hover:ring-cyan-400/35 active:scale-[0.97] sm:h-40 sm:w-40 lg:h-56 lg:w-56"
@@ -141,11 +225,11 @@ export function PortraitLightbox({
             src={src}
             alt={alt}
             priority
-            className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.04]"
+            className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)]:group-hover:scale-[1.04]"
           />
           <span
             aria-hidden="true"
-            className="absolute right-2 bottom-2 inline-flex h-7 w-7 translate-y-1 items-center justify-center rounded-lg border border-white/15 bg-zinc-950/65 text-zinc-100 opacity-0 backdrop-blur-md transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-y-0 group-hover:opacity-100"
+            className="absolute right-2 bottom-2 inline-flex h-7 w-7 translate-y-1 items-center justify-center rounded-lg border border-white/15 bg-zinc-950/65 text-zinc-100 opacity-0 backdrop-blur-md transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(hover:hover)]:group-hover:translate-y-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-90"
           >
             <Maximize2 className="h-3.5 w-3.5" />
           </span>
@@ -155,22 +239,24 @@ export function PortraitLightbox({
       {open &&
         createPortal(
           <div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-label={`${copy.hero.lightboxDialogPrefix} ${alt}`}
             onClick={handleClose}
             className={`fixed inset-0 z-50 flex flex-col items-center justify-center p-4 sm:p-6 ${
               closing
-                ? "bg-zinc-950/0 backdrop-blur-none transition-all duration-250 ease-[cubic-bezier(0.23,1,0.32,1)]"
-                : "backdrop-blur-in bg-zinc-950/75"
+                ? "bg-zinc-950/0 opacity-0 backdrop-blur-none transition-[background-color,opacity,backdrop-filter] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)]"
+                : "backdrop-blur-in bg-zinc-950/75 opacity-100 backdrop-blur-lg"
             }`}
           >
             <button
+              ref={closeBtnRef}
               type="button"
               onClick={handleClose}
               aria-label={copy.hero.closeLightboxAria}
               className={`surface-card fixed top-4 right-4 z-50 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-zinc-700/80 bg-zinc-900/80 text-zinc-100 backdrop-blur-md transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-cyan-400/50 hover:text-cyan-200 active:scale-[0.95] sm:top-6 sm:right-6 ${
-                closing ? "opacity-0 scale-90" : "opacity-100 scale-100"
+                closing ? "scale-90 opacity-0" : "scale-100 opacity-100"
               }`}
             >
               <X className="h-4 w-4" aria-hidden="true" />

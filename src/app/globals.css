@@ -20,6 +20,15 @@ p {
   text-wrap: pretty;
 }
 
+:focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: 2px;
+}
+
+.cv-sheet :focus-visible {
+  outline-color: #0e7490;
+}
+
 @keyframes hero-enter {
   from {
     opacity: 0;
@@ -28,8 +37,8 @@ p {
   }
   to {
     opacity: 1;
-    transform: translateY(0);
-    filter: blur(0);
+    transform: none;
+    filter: none;
   }
 }
 
@@ -45,8 +54,8 @@ p {
   }
   to {
     opacity: 1;
-    filter: blur(0);
-    transform: translateY(0) scale(1);
+    filter: none;
+    transform: none;
   }
 }
 
@@ -85,6 +94,7 @@ p {
 @page {
   size: letter;
   margin: 0.35in;
+  background: #ffffff;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -92,7 +102,10 @@ p {
     scroll-behavior: auto !important;
   }
 
-  .reveal-item {
+  .reveal-item,
+  .hero-enter,
+  .blur-crossfade,
+  .backdrop-blur-in {
     opacity: 1 !important;
     transform: none !important;
     filter: none !important;
@@ -102,18 +115,27 @@ p {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
   }
 }
 
 @media print {
+  :root,
   html,
   body {
+    color-scheme: light !important;
     background: #ffffff !important;
+    background-color: #ffffff !important;
     color: #0f172a !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+  }
+
+  :focus-visible {
+    outline: none !important;
   }
 
   *,
@@ -121,5 +143,6 @@ p {
   *::after {
     animation: none !important;
     transition: none !important;
+    filter: none !important;
   }
 }

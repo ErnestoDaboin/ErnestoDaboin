@@ -22,6 +22,7 @@ type TabKey = "all" | SkillCategoryId;
 export function StackShowcase({ categories }: StackShowcaseProps) {
   const { locale, copy } = useLanguage();
   const [activeTab, setActiveTab] = useState<TabKey>("all");
+  const tablistRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
@@ -51,14 +52,58 @@ export function StackShowcase({ categories }: StackShowcaseProps) {
     }
 
     movePill();
+
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined" && tablistRef.current) {
+      observer = new ResizeObserver(movePill);
+      observer.observe(tablistRef.current);
+    }
+
+    let cancelled = false;
+    document.fonts?.ready.then(() => {
+      if (!cancelled) movePill();
+    });
+
     window.addEventListener("resize", movePill, { passive: true });
-    return () => window.removeEventListener("resize", movePill);
+    return () => {
+      cancelled = true;
+      observer?.disconnect();
+      window.removeEventListener("resize", movePill);
+    };
   }, [activeTab, locale]);
+
+  function handleTabKeyDown(
+    event: React.KeyboardEvent<HTMLButtonElement>,
+    currentIndex: number,
+  ) {
+    let nextIndex = -1;
+
+    if (event.key === "ArrowRight") {
+      nextIndex = (currentIndex + 1) % tabs.length;
+    } else if (event.key === "ArrowLeft") {
+      nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = tabs.length - 1;
+    }
+
+    if (nextIndex !== -1) {
+      event.preventDefault();
+      const nextTab = tabs[nextIndex];
+      setActiveTab(nextTab.id);
+      tabRefs.current[nextTab.id]?.focus();
+    }
+  }
+
+  const panelId = "stack-tabpanel";
+  const activeTabDomId = `stack-tab-${activeTab}`;
 
   return (
     <div>
       {/* Shared-element sliding filter tabs */}
       <div
+        ref={tablistRef}
         role="tablist"
         aria-label={copy.stack.filterAriaLabel}
         className="surface-card relative mb-6 inline-flex max-w-full flex-wrap items-center gap-1 rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-1"
@@ -70,18 +115,22 @@ export function StackShowcase({ categories }: StackShowcaseProps) {
           className="pointer-events-none absolute top-0 left-0 rounded-lg border border-cyan-500/35 bg-cyan-500/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition-[transform,width,height,opacity] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] will-change-[transform,width,height]"
         />
 
-        {tabs.map((tab) => {
+        {tabs.map((tab, index) => {
           const isSelected = activeTab === tab.id;
           return (
             <button
               key={tab.id}
+              id={`stack-tab-${tab.id}`}
               type="button"
               role="tab"
               aria-selected={isSelected}
+              aria-controls={panelId}
+              tabIndex={isSelected ? 0 : -1}
               ref={(node) => {
                 tabRefs.current[tab.id] = node;
               }}
               onClick={() => setActiveTab(tab.id)}
+              onKeyDown={(event) => handleTabKeyDown(event, index)}
               className={`relative z-10 cursor-pointer rounded-lg px-3 py-1.5 text-xs font-medium transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] sm:px-3.5 ${
                 isSelected
                   ? "text-cyan-200"
@@ -97,8 +146,11 @@ export function StackShowcase({ categories }: StackShowcaseProps) {
       {/* Blur-crossfade panel */}
       <div
         key={`${locale}-${activeTab}`}
+        id={panelId}
         role="tabpanel"
-        className={`blur-crossfade grid gap-5 ${
+        tabIndex={0}
+        aria-labelledby={activeTabDomId}
+        className={`blur-crossfade grid gap-5 rounded-xl ${
           activeTab === "all" ? "sm:grid-cols-2" : "max-w-2xl sm:grid-cols-1"
         }`}
       >

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { profile } from "@/data/profile";
@@ -16,19 +16,30 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const siteUrl = `${profile.website}/`;
+const ogImageUrl = `${profile.website}/og-image.png`;
 const siteTitle = `${profile.shortName} · ${profile.headline}`;
 
+export const viewport: Viewport = {
+  themeColor: "#09090b",
+  colorScheme: "dark",
+};
+
 export const metadata: Metadata = {
-  metadataBase: new URL(`${profile.website}/`),
+  metadataBase: new URL(siteUrl),
   title: {
     default: siteTitle,
     template: `%s · ${profile.shortName}`,
   },
   description: profile.summary,
+  applicationName: profile.shortName,
   keywords: [
     "Ernesto Daboin",
+    "Ernesto Roy Daboin González",
     "Ingeniero en Informática",
     "Desarrollador Full-Stack",
+    "Full-Stack Developer",
+    "Informatics Engineer",
     "Laravel",
     "Next.js",
     "NestJS",
@@ -39,13 +50,44 @@ export const metadata: Metadata = {
     "Venezuela",
   ],
   authors: [{ name: profile.fullName, url: profile.github }],
+  creator: profile.fullName,
+  alternates: {
+    canonical: siteUrl,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   openGraph: {
     type: "website",
     locale: "es_VE",
-    url: `${profile.website}/`,
+    alternateLocale: ["en_US"],
+    url: siteUrl,
     title: siteTitle,
     description: profile.summary,
     siteName: profile.shortName,
+    images: [
+      {
+        url: ogImageUrl,
+        width: 1200,
+        height: 630,
+        alt: `${profile.fullName} — ${profile.headline}`,
+        type: "image/png",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteTitle,
+    description: profile.summary,
+    images: [ogImageUrl],
   },
 };
 
