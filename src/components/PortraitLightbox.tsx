@@ -4,6 +4,7 @@ import Image, { type StaticImageData } from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Maximize2, X } from "lucide-react";
+import { useLanguage } from "@/components/LanguageProvider";
 
 interface PortraitLightboxProps {
   src: StaticImageData;
@@ -18,6 +19,7 @@ export function PortraitLightbox({
   caption,
   subcaption,
 }: PortraitLightboxProps) {
+  const { copy } = useLanguage();
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
   const thumbRef = useRef<HTMLButtonElement>(null);
@@ -130,7 +132,7 @@ export function PortraitLightbox({
         ref={thumbRef}
         type="button"
         onClick={handleOpen}
-        aria-label={`Ampliar foto de ${alt}`}
+        aria-label={`${copy.hero.zoomAriaPrefix} ${alt}`}
         style={{ animationDelay: "120ms" }}
         className="hero-enter surface-card group relative h-28 w-28 shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-zinc-800/90 bg-zinc-900/70 p-1.5 shadow-2xl ring-1 ring-cyan-500/20 transition-all duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-cyan-500/40 hover:ring-cyan-400/35 active:scale-[0.97] sm:h-40 sm:w-40 lg:h-56 lg:w-56"
       >
@@ -155,7 +157,7 @@ export function PortraitLightbox({
           <div
             role="dialog"
             aria-modal="true"
-            aria-label={`Foto ampliada de ${alt}`}
+            aria-label={`${copy.hero.lightboxDialogPrefix} ${alt}`}
             onClick={handleClose}
             className={`fixed inset-0 z-50 flex flex-col items-center justify-center p-4 sm:p-6 ${
               closing
@@ -166,7 +168,7 @@ export function PortraitLightbox({
             <button
               type="button"
               onClick={handleClose}
-              aria-label="Cerrar vista ampliada"
+              aria-label={copy.hero.closeLightboxAria}
               className={`surface-card fixed top-4 right-4 z-50 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-zinc-700/80 bg-zinc-900/80 text-zinc-100 backdrop-blur-md transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-cyan-400/50 hover:text-cyan-200 active:scale-[0.95] sm:top-6 sm:right-6 ${
                 closing ? "opacity-0 scale-90" : "opacity-100 scale-100"
               }`}

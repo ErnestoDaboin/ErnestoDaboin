@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Briefcase,
   FileText,
@@ -10,6 +10,7 @@ import {
   Home,
   Layers,
 } from "lucide-react";
+import { useLanguage } from "@/components/LanguageProvider";
 
 interface FloatingDockProps {
   githubUrl: string;
@@ -28,12 +29,12 @@ function GitHubIcon({ className }: { className?: string }) {
   );
 }
 
-const sectionItems = [
-  { id: "inicio", href: "#inicio", label: "Inicio", Icon: Home },
-  { id: "proyectos", href: "#proyectos", label: "Proyectos", Icon: FolderGit2 },
-  { id: "experiencia", href: "#experiencia", label: "Experiencia", Icon: Briefcase },
-  { id: "stack", href: "#stack", label: "Stack", Icon: Layers },
-  { id: "formacion", href: "#formacion", label: "Formación", Icon: GraduationCap },
+const SECTION_IDS = [
+  "inicio",
+  "proyectos",
+  "experiencia",
+  "stack",
+  "formacion",
 ] as const;
 
 const INFLUENCE_RADIUS = 130;
@@ -41,10 +42,37 @@ const MAX_SCALE_BOOST = 0.42;
 const MAX_LIFT_PX = 10;
 
 export function FloatingDock({ githubUrl }: FloatingDockProps) {
+  const { copy } = useLanguage();
   const [visible, setVisible] = useState(false);
   const [activeId, setActiveId] = useState<string>("inicio");
   const itemRefs = useRef<Array<HTMLElement | null>>([]);
   const rafRef = useRef<number>(0);
+
+  const sectionItems = useMemo(
+    () => [
+      { id: "inicio", href: "#inicio", label: copy.nav.home, Icon: Home },
+      {
+        id: "proyectos",
+        href: "#proyectos",
+        label: copy.nav.projects,
+        Icon: FolderGit2,
+      },
+      {
+        id: "experiencia",
+        href: "#experiencia",
+        label: copy.nav.experience,
+        Icon: Briefcase,
+      },
+      { id: "stack", href: "#stack", label: copy.nav.stack, Icon: Layers },
+      {
+        id: "formacion",
+        href: "#formacion",
+        label: copy.nav.education,
+        Icon: GraduationCap,
+      },
+    ],
+    [copy],
+  );
 
   useEffect(() => {
     let scrollRaf = 0;
@@ -71,9 +99,9 @@ export function FloatingDock({ githubUrl }: FloatingDockProps) {
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
 
-    const sections = sectionItems
-      .map((item) => document.getElementById(item.id))
-      .filter((el): el is HTMLElement => el !== null);
+    const sections = SECTION_IDS.map((id) => document.getElementById(id)).filter(
+      (el): el is HTMLElement => el !== null,
+    );
 
     if (sections.length === 0) return;
 
@@ -153,7 +181,7 @@ export function FloatingDock({ githubUrl }: FloatingDockProps) {
 
   return (
     <nav
-      aria-label="Navegación rápida flotante"
+      aria-label={copy.nav.dockAriaLabel}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       className={`fixed bottom-5 left-1/2 z-40 hidden -translate-x-1/2 items-end gap-1.5 rounded-2xl border border-zinc-800/90 bg-zinc-900/75 px-2.5 py-2 shadow-2xl shadow-black/50 backdrop-blur-xl transition-all duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] md:flex print:hidden surface-card ${
@@ -203,10 +231,10 @@ export function FloatingDock({ githubUrl }: FloatingDockProps) {
       />
 
       <div className="group relative flex flex-col items-center">
-        <span className={tooltipClass}>CV / PDF</span>
+        <span className={tooltipClass}>{copy.nav.cvButton}</span>
         <Link
           href="/cv"
-          aria-label="CV / PDF"
+          aria-label={copy.nav.cvButton}
           ref={(node) => {
             itemRefs.current[sectionItems.length] = node;
           }}

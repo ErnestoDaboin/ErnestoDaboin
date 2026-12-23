@@ -2,27 +2,30 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { FileText } from "lucide-react";
 import brandIcon from "@/app/icon.svg";
+import { useLanguage } from "@/components/LanguageProvider";
+import { LanguageToggle } from "@/components/LanguageToggle";
 
-export interface NavLinkItem {
-  href: string;
-  label: string;
-}
-
-interface SiteHeaderProps {
-  shortName: string;
-  links: ReadonlyArray<NavLinkItem>;
-}
-
-export function SiteHeader({ shortName, links }: SiteHeaderProps) {
+export function SiteHeader() {
+  const { locale, profile, copy } = useLanguage();
   const [scrolled, setScrolled] = useState(false);
   const [activeId, setActiveId] = useState<string>("");
   const [hoveredId, setHoveredId] = useState<string>("");
   const progressRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
   const itemRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+
+  const links = useMemo(
+    () => [
+      { href: "#proyectos", label: copy.nav.projects },
+      { href: "#experiencia", label: copy.nav.experience },
+      { href: "#stack", label: copy.nav.stack },
+      { href: "#formacion", label: copy.nav.education },
+    ],
+    [copy],
+  );
 
   const targetId = hoveredId || activeId;
 
@@ -64,7 +67,7 @@ export function SiteHeader({ shortName, links }: SiteHeaderProps) {
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
 
-    const sectionIds = links.map((link) => link.href.replace(/^#/, ""));
+    const sectionIds = ["proyectos", "experiencia", "stack", "formacion"];
     const sections = sectionIds
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
@@ -92,7 +95,7 @@ export function SiteHeader({ shortName, links }: SiteHeaderProps) {
     }
 
     return () => observer.disconnect();
-  }, [links]);
+  }, []);
 
   useEffect(() => {
     function positionPill() {
@@ -113,20 +116,21 @@ export function SiteHeader({ shortName, links }: SiteHeaderProps) {
     positionPill();
     window.addEventListener("resize", positionPill, { passive: true });
     return () => window.removeEventListener("resize", positionPill);
-  }, [targetId]);
+  }, [targetId, locale]);
 
   return (
     <header
-      className={`sticky top-0 z-40 border-b transition-[background-color,border-color,backdrop-filter] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${scrolled
+      className={`sticky top-0 z-40 border-b transition-[background-color,border-color,backdrop-filter] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+        scrolled
           ? "border-zinc-800/80 bg-zinc-950/80 backdrop-blur-md"
           : "border-transparent bg-zinc-950/40 backdrop-blur-[2px]"
-        }`}
+      }`}
     >
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-8">
         <a
           href="#inicio"
-          aria-label={shortName}
-          className="group inline-flex items-center gap-2.5 text-sm font-semibold tracking-tight text-zinc-100 transition-all duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-cyan-300 active:scale-[0.97]"
+          aria-label={profile.shortName}
+          className="group inline-flex shrink-0 items-center gap-2.5 text-sm font-semibold tracking-tight text-zinc-100 transition-all duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-cyan-300 active:scale-[0.97]"
         >
           <Image
             src={brandIcon}
@@ -137,11 +141,11 @@ export function SiteHeader({ shortName, links }: SiteHeaderProps) {
             priority
             className="h-8 w-8 rounded-lg shadow-sm transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-105"
           />
-          <span className="hidden sm:inline">{shortName}</span>
+          <span className="hidden sm:inline">{profile.shortName}</span>
         </a>
 
         <nav
-          aria-label="Navegación principal"
+          aria-label={copy.nav.ariaLabel}
           onPointerLeave={() => setHoveredId("")}
           className="relative hidden items-center gap-1 rounded-full border border-zinc-800/70 bg-zinc-900/40 p-1 md:flex"
         >
@@ -173,15 +177,17 @@ export function SiteHeader({ shortName, links }: SiteHeaderProps) {
                 onFocus={() => setHoveredId(id)}
                 onBlur={() => setHoveredId("")}
                 aria-current={isActive ? "location" : undefined}
-                className={`relative z-10 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] ${isHighlighted
+                className={`relative z-10 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] ${
+                  isHighlighted
                     ? "text-zinc-50"
                     : "text-zinc-400 hover:text-zinc-100"
-                  }`}
+                }`}
               >
                 <span
                   aria-hidden="true"
-                  className={`h-1 w-1 rounded-full bg-cyan-400 transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${isActive ? "scale-100 opacity-100" : "scale-0 opacity-0"
-                    }`}
+                  className={`h-1 w-1 rounded-full bg-cyan-400 transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                    isActive ? "scale-100 opacity-100" : "scale-0 opacity-0"
+                  }`}
                 />
                 <span>{link.label}</span>
               </a>
@@ -189,13 +195,16 @@ export function SiteHeader({ shortName, links }: SiteHeaderProps) {
           })}
         </nav>
 
-        <Link
-          href="/cv"
-          className="surface-card inline-flex items-center gap-2 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3.5 py-1.5 text-sm font-medium text-cyan-200 transition-all duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-cyan-400/70 hover:bg-cyan-500/20 active:scale-[0.97]"
-        >
-          <FileText className="h-4 w-4" aria-hidden="true" />
-          <span>CV / PDF</span>
-        </Link>
+        <div className="flex shrink-0 items-center gap-2">
+          <LanguageToggle />
+          <Link
+            href="/cv"
+            className="surface-card inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-cyan-200 transition-all duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-cyan-400/70 hover:bg-cyan-500/20 active:scale-[0.97] sm:gap-2 sm:px-3.5 sm:text-sm"
+          >
+            <FileText className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
+            <span>{copy.nav.cvButton}</span>
+          </Link>
+        </div>
       </div>
 
       {/* GPU-composited reading progress hairline */}

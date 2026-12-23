@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import { Check, Copy, Mail } from "lucide-react";
+import { useLanguage } from "@/components/LanguageProvider";
 
 interface CopyEmailButtonProps {
   email: string;
 }
 
 export function CopyEmailButton({ email }: CopyEmailButtonProps) {
+  const { copy } = useLanguage();
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
@@ -42,7 +44,7 @@ export function CopyEmailButton({ email }: CopyEmailButtonProps) {
       <button
         type="button"
         onClick={handleCopy}
-        aria-label={copied ? "Correo copiado" : "Copiar correo electrónico"}
+        aria-label={copied ? copy.copyEmail.copiedAria : copy.copyEmail.copyAria}
         className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium tabular-nums transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] ${
           copied
             ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
@@ -67,7 +69,7 @@ export function CopyEmailButton({ email }: CopyEmailButtonProps) {
         </span>
         <span className="relative inline-grid place-items-center">
           <span aria-hidden="true" className="invisible col-start-1 row-start-1">
-            Copiado
+            {copy.copyEmail.copied}
           </span>
           <span
             className={`col-start-1 row-start-1 transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
@@ -76,7 +78,7 @@ export function CopyEmailButton({ email }: CopyEmailButtonProps) {
                 : "scale-100 opacity-100 blur-[0px]"
             }`}
           >
-            Copiar
+            {copy.copyEmail.copy}
           </span>
           <span
             className={`col-start-1 row-start-1 transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
@@ -85,7 +87,7 @@ export function CopyEmailButton({ email }: CopyEmailButtonProps) {
                 : "scale-95 opacity-0 blur-[2px]"
             }`}
           >
-            Copiado
+            {copy.copyEmail.copied}
           </span>
         </span>
       </button>

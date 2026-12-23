@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Database, Layers, Server, Sparkles } from "lucide-react";
+import { useLanguage } from "@/components/LanguageProvider";
 import { SpotlightCard } from "@/components/SpotlightCard";
 import type { SkillCategory, SkillCategoryId } from "@/data/profile";
 
@@ -12,13 +13,6 @@ const skillIcons: Record<SkillCategoryId, typeof Server> = {
   ai: Sparkles,
 };
 
-const shortLabels: Record<SkillCategoryId, string> = {
-  backend: "Backend",
-  frontend: "Frontend",
-  data: "Datos & Entorno",
-  ai: "Productividad & IA",
-};
-
 interface StackShowcaseProps {
   categories: ReadonlyArray<SkillCategory>;
 }
@@ -26,15 +20,16 @@ interface StackShowcaseProps {
 type TabKey = "all" | SkillCategoryId;
 
 export function StackShowcase({ categories }: StackShowcaseProps) {
+  const { locale, copy } = useLanguage();
   const [activeTab, setActiveTab] = useState<TabKey>("all");
   const pillRef = useRef<HTMLSpanElement>(null);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   const tabs: ReadonlyArray<{ id: TabKey; label: string }> = [
-    { id: "all", label: "Todas" },
+    { id: "all", label: copy.stack.allTab },
     ...categories.map((cat) => ({
       id: cat.id as TabKey,
-      label: shortLabels[cat.id],
+      label: copy.stack.shortLabels[cat.id],
     })),
   ];
 
@@ -58,14 +53,14 @@ export function StackShowcase({ categories }: StackShowcaseProps) {
     movePill();
     window.addEventListener("resize", movePill, { passive: true });
     return () => window.removeEventListener("resize", movePill);
-  }, [activeTab]);
+  }, [activeTab, locale]);
 
   return (
     <div>
       {/* Shared-element sliding filter tabs */}
       <div
         role="tablist"
-        aria-label="Filtrar categorías del stack técnico"
+        aria-label={copy.stack.filterAriaLabel}
         className="surface-card relative mb-6 inline-flex max-w-full flex-wrap items-center gap-1 rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-1"
       >
         <span
@@ -101,7 +96,7 @@ export function StackShowcase({ categories }: StackShowcaseProps) {
 
       {/* Blur-crossfade panel */}
       <div
-        key={activeTab}
+        key={`${locale}-${activeTab}`}
         role="tabpanel"
         className={`blur-crossfade grid gap-5 ${
           activeTab === "all" ? "sm:grid-cols-2" : "max-w-2xl sm:grid-cols-1"
