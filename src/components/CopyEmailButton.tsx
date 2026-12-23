@@ -54,13 +54,13 @@ export function CopyEmailButton({ email }: CopyEmailButtonProps) {
             className={`absolute inset-0 h-3.5 w-3.5 transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
               copied
                 ? "scale-75 opacity-0 blur-[2px]"
-                : "scale-100 opacity-100 blur-0"
+                : "scale-100 opacity-100 blur-[0px]"
             }`}
           />
           <Check
             className={`absolute inset-0 h-3.5 w-3.5 transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
               copied
-                ? "scale-100 opacity-100 blur-0"
+                ? "scale-100 opacity-100 blur-[0px]"
                 : "scale-75 opacity-0 blur-[2px]"
             }`}
           />
@@ -73,7 +73,7 @@ export function CopyEmailButton({ email }: CopyEmailButtonProps) {
             className={`col-start-1 row-start-1 transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
               copied
                 ? "scale-95 opacity-0 blur-[2px]"
-                : "scale-100 opacity-100 blur-0"
+                : "scale-100 opacity-100 blur-[0px]"
             }`}
           >
             Copiar
@@ -81,7 +81,7 @@ export function CopyEmailButton({ email }: CopyEmailButtonProps) {
           <span
             className={`col-start-1 row-start-1 transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
               copied
-                ? "scale-100 opacity-100 blur-0"
+                ? "scale-100 opacity-100 blur-[0px]"
                 : "scale-95 opacity-0 blur-[2px]"
             }`}
           >

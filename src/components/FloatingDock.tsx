@@ -149,7 +149,7 @@ export function FloatingDock({ githubUrl }: FloatingDockProps) {
   }, []);
 
   const tooltipClass =
-    "pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-md border border-zinc-700/80 bg-zinc-900/95 px-2 py-1 text-[11px] font-medium text-zinc-100 opacity-0 shadow-lg blur-[3px] backdrop-blur-md transition-all duration-180 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-y-0 group-hover:opacity-100 group-hover:blur-0";
+    "pointer-events-none absolute -top-12 left-1/2 z-30 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-md border border-zinc-700/80 bg-zinc-900/95 px-2.5 py-1 text-[11px] font-medium text-zinc-100 opacity-0 shadow-lg blur-[2px] backdrop-blur-md transition-all duration-180 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-y-0 group-hover:opacity-100 group-hover:blur-[0px] group-focus-within:translate-y-0 group-focus-within:opacity-100 group-focus-within:blur-[0px]";
 
   return (
     <nav
@@ -158,7 +158,7 @@ export function FloatingDock({ githubUrl }: FloatingDockProps) {
       onPointerLeave={handlePointerLeave}
       className={`fixed bottom-5 left-1/2 z-40 hidden -translate-x-1/2 items-end gap-1.5 rounded-2xl border border-zinc-800/90 bg-zinc-900/75 px-2.5 py-2 shadow-2xl shadow-black/50 backdrop-blur-xl transition-all duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] md:flex print:hidden surface-card ${
         visible
-          ? "translate-y-0 opacity-100 blur-0"
+          ? "translate-y-0 opacity-100 blur-[0px]"
           : "pointer-events-none translate-y-6 opacity-0 blur-[6px]"
       }`}
     >
@@ -167,29 +167,33 @@ export function FloatingDock({ githubUrl }: FloatingDockProps) {
         const Icon = item.Icon;
 
         return (
-          <a
+          <div
             key={item.id}
-            href={item.href}
-            aria-label={item.label}
-            aria-current={isActive ? "location" : undefined}
-            ref={(node) => {
-              itemRefs.current[idx] = node;
-            }}
-            className={`group relative flex h-10 w-10 origin-bottom items-center justify-center rounded-xl border transition-colors duration-150 will-change-transform ${
-              isActive
-                ? "border-cyan-500/35 bg-cyan-500/12 text-cyan-300"
-                : "border-zinc-800/70 bg-zinc-950/60 text-zinc-300 hover:border-zinc-700 hover:text-zinc-50"
-            }`}
+            className="group relative flex flex-col items-center"
           >
             <span className={tooltipClass}>{item.label}</span>
-            <Icon className="h-4 w-4" aria-hidden="true" />
+            <a
+              href={item.href}
+              aria-label={item.label}
+              aria-current={isActive ? "location" : undefined}
+              ref={(node) => {
+                itemRefs.current[idx] = node;
+              }}
+              className={`relative z-10 flex h-10 w-10 origin-bottom items-center justify-center rounded-xl border transition-colors duration-150 will-change-transform hover:z-20 ${
+                isActive
+                  ? "border-cyan-500/35 bg-cyan-500/12 text-cyan-300"
+                  : "border-zinc-800/70 bg-zinc-950/60 text-zinc-300 hover:border-zinc-700 hover:text-zinc-50"
+              }`}
+            >
+              <Icon className="h-4 w-4" aria-hidden="true" />
+            </a>
             <span
               aria-hidden="true"
-              className={`absolute -bottom-1.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-cyan-400 transition-all duration-200 ${
+              className={`pointer-events-none absolute -bottom-1.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-cyan-400 transition-all duration-200 ${
                 isActive ? "scale-100 opacity-100" : "scale-0 opacity-0"
               }`}
             />
-          </a>
+          </div>
         );
       })}
 
@@ -198,31 +202,35 @@ export function FloatingDock({ githubUrl }: FloatingDockProps) {
         className="mx-1 h-6 w-px self-center bg-zinc-800"
       />
 
-      <Link
-        href="/cv"
-        aria-label="CV / PDF"
-        ref={(node) => {
-          itemRefs.current[sectionItems.length] = node;
-        }}
-        className="group relative flex h-10 w-10 origin-bottom items-center justify-center rounded-xl border border-cyan-500/40 bg-cyan-500/15 text-cyan-200 transition-colors duration-150 will-change-transform hover:border-cyan-400/70 hover:bg-cyan-500/25"
-      >
+      <div className="group relative flex flex-col items-center">
         <span className={tooltipClass}>CV / PDF</span>
-        <FileText className="h-4 w-4" aria-hidden="true" />
-      </Link>
+        <Link
+          href="/cv"
+          aria-label="CV / PDF"
+          ref={(node) => {
+            itemRefs.current[sectionItems.length] = node;
+          }}
+          className="relative z-10 flex h-10 w-10 origin-bottom items-center justify-center rounded-xl border border-cyan-500/40 bg-cyan-500/15 text-cyan-200 transition-colors duration-150 will-change-transform hover:z-20 hover:border-cyan-400/70 hover:bg-cyan-500/25"
+        >
+          <FileText className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      </div>
 
-      <a
-        href={githubUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="GitHub"
-        ref={(node) => {
-          itemRefs.current[sectionItems.length + 1] = node;
-        }}
-        className="group relative flex h-10 w-10 origin-bottom items-center justify-center rounded-xl border border-zinc-800/70 bg-zinc-950/60 text-zinc-300 transition-colors duration-150 will-change-transform hover:border-zinc-700 hover:text-zinc-50"
-      >
+      <div className="group relative flex flex-col items-center">
         <span className={tooltipClass}>GitHub</span>
-        <GitHubIcon className="h-4 w-4" />
-      </a>
+        <a
+          href={githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="GitHub"
+          ref={(node) => {
+            itemRefs.current[sectionItems.length + 1] = node;
+          }}
+          className="relative z-10 flex h-10 w-10 origin-bottom items-center justify-center rounded-xl border border-zinc-800/70 bg-zinc-950/60 text-zinc-300 transition-colors duration-150 will-change-transform hover:z-20 hover:border-zinc-700 hover:text-zinc-50"
+        >
+          <GitHubIcon className="h-4 w-4" />
+        </a>
+      </div>
     </nav>
   );
 }
