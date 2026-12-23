@@ -1,8 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { FileText } from "lucide-react";
+import brandIcon from "@/app/icon.svg";
 
 export interface NavLinkItem {
   href: string;
@@ -115,20 +117,26 @@ export function SiteHeader({ shortName, links }: SiteHeaderProps) {
 
   return (
     <header
-      className={`sticky top-0 z-40 border-b transition-[background-color,border-color,backdrop-filter] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
-        scrolled
+      className={`sticky top-0 z-40 border-b transition-[background-color,border-color,backdrop-filter] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${scrolled
           ? "border-zinc-800/80 bg-zinc-950/80 backdrop-blur-md"
           : "border-transparent bg-zinc-950/40 backdrop-blur-[2px]"
-      }`}
+        }`}
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
         <a
           href="#inicio"
-          className="inline-flex items-center gap-2.5 text-sm font-semibold tracking-tight text-zinc-100 transition-all duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-cyan-300 active:scale-[0.97]"
+          aria-label={shortName}
+          className="group inline-flex items-center gap-2.5 text-sm font-semibold tracking-tight text-zinc-100 transition-all duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-cyan-300 active:scale-[0.97]"
         >
-          <span className="surface-card inline-flex h-7 w-7 items-center justify-center rounded-md border border-cyan-500/30 bg-cyan-500/10 font-mono text-xs font-semibold text-cyan-300">
-            ED
-          </span>
+          <Image
+            src={brandIcon}
+            alt=""
+            width={32}
+            height={32}
+            aria-hidden="true"
+            priority
+            className="h-8 w-8 rounded-lg shadow-sm transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-105"
+          />
           <span className="hidden sm:inline">{shortName}</span>
         </a>
 
@@ -165,17 +173,15 @@ export function SiteHeader({ shortName, links }: SiteHeaderProps) {
                 onFocus={() => setHoveredId(id)}
                 onBlur={() => setHoveredId("")}
                 aria-current={isActive ? "location" : undefined}
-                className={`relative z-10 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] ${
-                  isHighlighted
+                className={`relative z-10 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] ${isHighlighted
                     ? "text-zinc-50"
                     : "text-zinc-400 hover:text-zinc-100"
-                }`}
+                  }`}
               >
                 <span
                   aria-hidden="true"
-                  className={`h-1 w-1 rounded-full bg-cyan-400 transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
-                    isActive ? "scale-100 opacity-100" : "scale-0 opacity-0"
-                  }`}
+                  className={`h-1 w-1 rounded-full bg-cyan-400 transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${isActive ? "scale-100 opacity-100" : "scale-0 opacity-0"
+                    }`}
                 />
                 <span>{link.label}</span>
               </a>

@@ -73,12 +73,12 @@ export default function HomePage() {
                 style={{ animationDelay: "0ms" }}
                 className="hero-enter surface-card mb-5 inline-flex flex-wrap items-center gap-2.5 rounded-full border border-zinc-800 bg-zinc-900/70 px-3.5 py-1.5 text-xs text-zinc-300 sm:mb-6"
               >
-                <span className="inline-flex items-center gap-1.5">
+                <span className="inline-flex items-center gap-1.5 font-medium text-zinc-200">
                   <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400/60" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400/50" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-cyan-400" />
                   </span>
-                  <span>Disponible para colaborar</span>
+                  <span>Ingeniería Web · Arquitectura &amp; IA</span>
                 </span>
                 <span className="text-zinc-600" aria-hidden="true">
                   |
